@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_attendance_checkin_wizard_form" model="ir.ui.view">
+        <field name="name">attendance.checkin.wizard.form</field>
+        <field name="model">attendance.checkin.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Attendance">
+                <sheet>
+
+                    <!-- Dark header band -->
+                    <div style="background: #1e293b; margin: -16px -16px 20px -16px; padding: 24px 24px 20px; border-radius: 4px 4px 0 0;">
+                        <div style="font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #94a3b8; margin-bottom: 4px;">
+                            Attendance
+                        </div>
+                        <div style="font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.3px;">
+                            <field name="employee_id" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+
+                    <!-- Status badge row -->
+                    <div style="margin-bottom: 20px;">
+                        <field name="status" readonly="1" widget="badge"
+                               decoration-success="status == 'in'"
+                               decoration-danger="status == 'out'"
+                               decoration-info="status == 'done'"/>
+                    </div>
+
+                    <!-- Checked in: active session -->
+                    <group string="Active Session" invisible="status != 'in'">
+                        <field name="last_check_in" string="Checked In At" readonly="1"/>
+                        <field name="is_late" readonly="1"/>
+                        <field name="late_minutes" string="Late By (Minutes)"
+                               readonly="1" invisible="not is_late"/>
+                    </group>
+
+                    <!-- Completed today -->
+                    <group string="Today's Session" invisible="status != 'done'">
+                        <field name="last_check_in" string="Checked In" readonly="1"/>
+                        <field name="last_check_out" string="Checked Out" readonly="1"/>
+                        <field name="is_late" readonly="1"/>
+                        <field name="late_minutes" string="Late By (Minutes)"
+                               readonly="1" invisible="not is_late"/>
+                    </group>
+
+                    <!-- Done info banner -->
+                    <div invisible="status != 'done'"
+                         style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #22c55e;
+                                border-radius: 6px; padding: 12px 16px; font-size: 13px; color: #14532d; margin-top: 8px;">
+                        <strong>All done!</strong> Your attendance is complete for today.
+                        Check-in is not permitted again until tomorrow.
+                    </div>
+
+                    <footer>
+                        <button name="action_toggle" type="object"
+                                class="btn btn-primary" string="Check In"
+                                invisible="status != 'out'"/>
+                        <button name="action_toggle" type="object"
+                                class="btn btn-secondary" string="Check Out"
+                                invisible="status != 'in'"/>
+                        <button string="Close" class="btn btn-light" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_attendance_checkin_wizard" model="ir.actions.act_window">
+        <field name="name">Check In / Check Out</field>
+        <field name="res_model">attendance.checkin.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_attendance_checkin_wizard_form"/>
+    </record>
+
+</odoo>
